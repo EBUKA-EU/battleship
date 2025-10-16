@@ -1,0 +1,19 @@
+name: Assignment
+
+on:
+  workflow_dispatch:
+
+jobs:
+  run_action:
+    runs-on: ubuntu-latest
+    steps:
+      # Step 1: Checkout code
+      - uses: actions/checkout@v4
+
+      # Step 2: Run Assignment Actions
+      - name: Run Assignment Actions
+        uses: NSCC-APPD5000/classroom-actions/assignment3-battleship@main
+        with:
+          # target-dir is optional; remove to search entire repo
+          # target-dir: "src"
+          file-pattern: "*.js,*.mjs"

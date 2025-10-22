@@ -1,0 +1,6 @@
+- read the map.txt file (fs module)
+- keep track of missles and hits/misses (variables/constants)
+- accept user input (readline-sync)
+- at least 2 2D arrays (map data, board/display/hits-misses data)
+-  initialize the board display value to nothing(null)
+- 

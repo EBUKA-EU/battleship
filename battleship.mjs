@@ -35,7 +35,7 @@ let targettingMap = new Array(numberOfRows);
 
 //create a 2D array by creating an array out of each row
 for (let i = 0; i < numberOfRows; i++) {
-    targettingMap[i] = new Array(numberOfColumns).fill('-'); // populate the array with nothing
+    targettingMap[i] = new Array(numberOfColumns).fill(' '); // populate the array with nothing
 }
 
 // define the the targetting array labels
@@ -53,17 +53,19 @@ for (let i = 0; i < numberOfRows; i++) {
 
 function displayTargetBoard(columnLabels, targettingMap) {
 
-    console.log(('    ') + columnLabels.join('  '));
+    console.log(chalk.bgYellowBright.bold(('    ') + columnLabels.join('  ') + '  '));
 
+    let row, rowContent;
     for (let i = 0; i < targettingMap.length; i++) {
-        let row = String(i + 1);
-        let rowContent = targettingMap[i].join('  ');
+        row = String(i + 1);
+        rowContent = targettingMap[i].join('  ');
         if (row.length > 1) {
-            console.log(row + '  ' + rowContent);
+            console.log((chalk.bgYellowBright(row + ' ')) + (chalk.bgWhiteBright(' ' + rowContent + ' ')) + (chalk.bgYellowBright(' ')));
         } else {
-            console.log(row + '   ' + rowContent);
+            console.log((chalk.bgYellowBright(' ' + row + ' ')) + (chalk.bgWhiteBright(' ' + rowContent + ' ')) + (chalk.bgYellowBright(' ')));
         }
     }
+    console.log(chalk.bgYellowBright(' '.repeat(row.length + rowContent.length) + '    '));
 }
 
 // MAIN GAME LOGIC
@@ -82,7 +84,7 @@ while (missileCount > 0 && hitCount < numberOfShips) {
     console.log(`You have ${chalk.blue.bold(missileCount)} missiles remaining!`);
     console.log(`You need ${chalk.blue.bold(numberOfShips - hitCount)} more hits to win!\n`);
 
-    const hitMark = chalk.bold("\u2713");
+    const hitMark = chalk.green.bold("\u2713");
     const missMark = chalk.red.bold('X');
 
     let columnIndex = -1;

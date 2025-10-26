@@ -32,7 +32,7 @@ function welcomeUser(missileCount, numberOfShips) {
 function displayTargetBoard(columnLabels, targettingMap) {
     const padCell = (cellValue) => {
         const cellChar = String(cellValue);
-        if (cellChar === hitMark || cellChar === missMark) return ' ' + cellChar;
+        if (cellChar === hitMark || cellChar === missMark || cellChar === specialHitMark) return ' ' + cellChar;
         return cellChar.length === 1 ? ' ' + cellChar : cellChar.slice(-2);
     };
 
@@ -49,9 +49,9 @@ function displayTargetBoard(columnLabels, targettingMap) {
 }
 
 // function that shows progress
-function showProgress(missileCount, hitCount, numberOfShips) {
+function showProgress(missileCount, numberOfShips) {
     console.log(`You have ${chalk.blue.bold(missileCount)} missiles remaining!`);
-    console.log(`You need ${chalk.blue.bold(numberOfShips - hitCount)} more hits to win!\n`);
+    console.log(`You need ${chalk.blue.bold(numberOfShips)} more hits to win!\n`);
 }
 
 
@@ -91,17 +91,30 @@ function validateCordinate(userInput, rowLabels, columnLabels) {
     }
 }
 
-
-// function to check whether a cordinate has been targetted
+// function that checks if a position is tareted
 function checkIfTargeted(rowIndex, columnIndex, targettingMap) {
-    return (targettingMap[rowIndex][columnIndex] === hitMark) || (targettingMap[rowIndex][columnIndex] === missMark);
+    return (targettingMap[rowIndex][columnIndex] === hitMark) || (targettingMap[rowIndex][columnIndex] === missMark) || (targettingMap[rowIndex][columnIndex] === specialHitMark);
 }
 
 
+
+// function to check whether a cordinate has been targetted
 function checkIfHit(rowIndex, columnIndex, mapGrid, targettingMap) {
     if (mapGrid[rowIndex][columnIndex] === ship) {
-        targettingMap[rowIndex][columnIndex] = hitMark;
-        console.log(chalk.green.bold('HIT!!!'));
+        const isSpecial = specialShips.some(([a, b]) => a === rowIndex && b === columnIndex);
+
+        if (isSpecial) {
+            console.log(chalk.magenta.bold('BOOOOM - SPECIAL HIT!!! (+2)'));
+            targettingMap[rowIndex][columnIndex] = specialHitMark;
+            hitCount += 2;
+            numberOfShips -= 2;
+        } else {
+            console.log(chalk.green.bold('HIT!!!'));
+            targettingMap[rowIndex][columnIndex] = hitMark;
+            hitCount++;
+            numberOfShips--;
+        }
+
         return true;
     } else {
         targettingMap[rowIndex][columnIndex] = missMark;
@@ -110,8 +123,8 @@ function checkIfHit(rowIndex, columnIndex, mapGrid, targettingMap) {
     }
 }
 
-function checkIfWon(hitCount, numberOfShips, missileCount) {
-    if (hitCount === numberOfShips) {
+function checkIfWon(numberOfShips, missileCount) {
+    if (numberOfShips <= 0) {
         console.log(chalk.bgYellow.black.bold(`\n                GAME WON!!!               \n CONGRATULATIONS, YOU SANK ALL THE SHIPS! `));
     } else {
         console.log(chalk.bgRed.white.bold(`\n GAME OVER-YOU HAVE ${missileCount} MISSILES REMAINING \n    YOU LOSE - BETTER LUCK NEXT TIME!    `));
@@ -130,19 +143,34 @@ const mapArray = readFile('map.txt', '\n');
 const mapGrid = [];
 const ship = '1';
 const water = '0';
-let numberOfShips = 0;
+let numberOfShips;
 
 let row = [];
 for (let i = 0; i < mapArray.length; i++) {
     row = mapArray[i].trim().split(',');
     mapGrid.push(row);
+}
 
+// Define a special ship array constant that stores special cordinates in mapGrid
+const specialShips = [];
+const shipPositions = [];
+
+for (let i = 0; i < mapArray.length; i++) {
     for (let j = 0; j < row.length; j++) {
         if (mapGrid[i][j] === ship) {
-            numberOfShips += 1;
+            shipPositions.push([i, j]);
         }
     }
 }
+numberOfShips = shipPositions.length + specialShips.length;
+
+// make 3 positions special
+while (specialShips.length < 3 && shipPositions.length > 0) {
+    const index = Math.floor(Math.random() * shipPositions.length);
+    specialShips.push(shipPositions[index]);
+    shipPositions.splice(index, 1);
+}
+
 
 //create an empty 2D targetting array with same size as mapGrid
 let numberOfRows = mapGrid.length;
@@ -168,10 +196,11 @@ for (let i = 0; i < numberOfRows; i++) {
 }
 
 // define hit or miss marker
-const hitMark = chalk.green.bold("\u2713");
-const missMark = chalk.red.bold('X');
+const specialHitMark = chalk.magentaBright.bold('★');
+const hitMark = chalk.greenBright.bold("\u2713");
+const missMark = chalk.redBright.bold('X');
 
-// Declare game variables
+// Declare additional variables of the targeting map
 let missileCount = 30;
 let hitCount = 0;
 
@@ -183,11 +212,11 @@ let hitCount = 0;
 welcomeUser(missileCount, numberOfShips);
 
 // give condition behind game logic
-while (missileCount > 0 && hitCount < numberOfShips) {
+while (missileCount > 0 && numberOfShips > 0) {
 
     //display target board and show game process
     displayTargetBoard(columnLabels, targettingMap);
-    showProgress(missileCount, hitCount, numberOfShips);
+    showProgress(missileCount, numberOfShips);
 
 
     let coordinate = null;
@@ -206,11 +235,10 @@ while (missileCount > 0 && hitCount < numberOfShips) {
                 continue;
             }
         }
+
+        // validate the cordinates
+        coordinate = validateCordinate(userInput, rowLabels, columnLabels);
     }
-
-    // validate the cordinates
-    coordinate = validateCordinate(userInput, rowLabels, columnLabels);
-
 
     const [rowIndex, columnIndex] = coordinate;
     // check if that cordinate has been Targetted already
@@ -219,12 +247,8 @@ while (missileCount > 0 && hitCount < numberOfShips) {
         continue;
     } else {
         // check whether the user hit a ship or not
-        const isHit = checkIfHit(rowIndex, columnIndex, mapGrid, targettingMap);
-        if (isHit) {
-            hitCount++;
-        }
+        checkIfHit(rowIndex, columnIndex, mapGrid, targettingMap);
     }
-
     //reduce number of missiles after every shot
     missileCount--;
 }

@@ -7,39 +7,46 @@ import readline from 'readline-sync';
 
 // Function that reads file
 function readFile(file, delimeter) {
-    // read in file
-    const map = fs.readFileSync(file, { encoding: 'utf-8' });
-
-    // split map by new lines to get an array of lines
-    return map.replace(/\r/g, '').trim().split(delimeter);
+    // Make plans for errors when reading in the file
+    try {
+        // read in file
+        const map = fs.readFileSync(file, { encoding: 'utf-8' });
+        // split map by new lines to get an array of lines
+        return map.replace(/\r/g, '').trim().split(delimeter);
+    } catch (error) {
+        console.error(chalk.red(`Error rading file: ${error.message}`));
+        //exit the game
+        process.exit(1);
+    }
 }
 
 
 // function that displays welcome message
 function welcomeUser(missileCount, numberOfShips) {
     console.log(chalk.bgBlack.white.bold(`\n WELCOME TO THE BATTLE OF INVISIBLE SHIPS! `));
-    console.log(chalk.green.bold(`You have ${chalk.red(missileCount)} missiles to sick all ${chalk.red(numberOfShips)} ships!`));
+    console.log(chalk.green.bold(`You have ${chalk.red(missileCount)} missiles to sink all ${chalk.red(numberOfShips)} ships!`));
 }
 
 
 // function to display target board
 function displayTargetBoard(columnLabels, targettingMap) {
+    const padCell = (cellValue) => {
+        const cellChar = String(cellValue);
+        if (cellChar === hitMark || cellChar === missMark) return ' ' + cellChar;
+        return cellChar.length === 1 ? ' ' + cellChar : cellChar.slice(-2);
+    };
 
-    console.log(chalk.bgYellowBright.bold(('    ') + columnLabels.join('  ') + '  '));
+    const top = '     ' + columnLabels.map(padCell).join(' ') + '  ';
+    console.log(chalk.bgYellowBright.bold(top));
 
-    let row, rowContent;
     for (let i = 0; i < targettingMap.length; i++) {
-        row = String(i + 1);
-        rowContent = targettingMap[i].join('  ');
-        if (row.length > 1) {
-            console.log((chalk.bgYellowBright(row + ' ')) + (chalk.bgWhiteBright(' ' + rowContent + ' ')) + (chalk.bgYellowBright(' ')));
-        } else {
-            console.log((chalk.bgYellowBright(' ' + row + ' ')) + (chalk.bgWhiteBright(' ' + rowContent + ' ')) + (chalk.bgYellowBright(' ')));
-        }
+        const rowLabel = String(i + 1).padStart(2, ' ');
+        const rowContent = targettingMap[i].map(padCell).join(' ');
+        console.log(chalk.bgYellowBright(` ${rowLabel} `) + chalk.bgWhiteBright(` ${rowContent} `) + chalk.bgYellowBright(' '));
     }
-    console.log(chalk.bgYellowBright(' '.repeat(row.length + rowContent.length) + '    '));
-}
 
+    console.log(chalk.bgYellowBright(' '.repeat(top.length)));
+}
 
 // function that shows progress
 function showProgress(missileCount, hitCount, numberOfShips) {
@@ -51,6 +58,21 @@ function showProgress(missileCount, hitCount, numberOfShips) {
 // function that gets the cordinate
 function getCordinate() {
     return readline.question('Please enter a target cordinate(e.g A2, C4, e5): ').trim().toUpperCase();
+}
+
+// Function that asks if a user really want to quit the game or not
+function confirmQuit() {
+    while (true) {
+        const answer = readline.question('Are you sure you want to quit the game? (yes/no): ').trim().toUpperCase();
+
+        if (answer === 'YES' || answer === 'Y') {
+            return true;
+        } else if (answer === 'NO' || answer === 'N') {
+            return false;
+        } else {
+            console.log('Invalid answer. Please type "yes" or "no".');
+        }
+    }
 }
 
 
@@ -88,7 +110,7 @@ function checkIfHit(rowIndex, columnIndex, mapGrid, targettingMap) {
     }
 }
 
-function checkIfWon(hitCount, numberOfShips, missileCount){
+function checkIfWon(hitCount, numberOfShips, missileCount) {
     if (hitCount === numberOfShips) {
         console.log(chalk.bgYellow.black.bold(`\n                GAME WON!!!               \n CONGRATULATIONS, YOU SANK ALL THE SHIPS! `));
     } else {
@@ -129,7 +151,7 @@ let targettingMap = new Array(numberOfRows);
 
 //create a 2D array by creating an array out of each row
 for (let i = 0; i < numberOfRows; i++) {
-    targettingMap[i] = new Array(numberOfColumns).fill(' '); // populate the array with nothing
+    targettingMap[i] = new Array(numberOfColumns).fill('-'); // populate the array with nothing
 }
 
 // define the the targetting array labels
@@ -146,12 +168,12 @@ for (let i = 0; i < numberOfRows; i++) {
 }
 
 // define hit or miss marker
-const hitMark = chalk.bold("\u2713");
+const hitMark = chalk.green.bold("\u2713");
 const missMark = chalk.red.bold('X');
 
 // Declare game variables
 let missileCount = 30;
-let hitCount = 15;
+let hitCount = 0;
 
 
 
@@ -173,15 +195,28 @@ while (missileCount > 0 && hitCount < numberOfShips) {
         // get Cordinate from the user
         const userInput = getCordinate();
 
-        // validate the cordinates
-        coordinate = validateCordinate(userInput, rowLabels, columnLabels);
+        // If the user attemots to exit
+        if (userInput === 'Q' || userInput === 'EXIT') {
+            if (confirmQuit()) {
+                console.log(chalk.yellow('Game exited by player.'));
+                process.exit(0);
+            } else {
+                // continue the game
+                console.log('Okay! Continuing the game...\n');
+                continue;
+            }
+        }
     }
+
+    // validate the cordinates
+    coordinate = validateCordinate(userInput, rowLabels, columnLabels);
+
 
     const [rowIndex, columnIndex] = coordinate;
     // check if that cordinate has been Targetted already
-    if (checkIfTargeted(rowIndex,columnIndex, targettingMap)){
-    console.log(`This position is already targetted, try another one!!! `);
-    continue;
+    if (checkIfTargeted(rowIndex, columnIndex, targettingMap)) {
+        console.log(`This position is already targetted, try another one!!! `);
+        continue;
     } else {
         // check whether the user hit a ship or not
         const isHit = checkIfHit(rowIndex, columnIndex, mapGrid, targettingMap);

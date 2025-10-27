@@ -179,7 +179,7 @@ let targettingMap = new Array(numberOfRows);
 
 //create a 2D array by creating an array out of each row
 for (let i = 0; i < numberOfRows; i++) {
-    targettingMap[i] = new Array(numberOfColumns).fill('-'); // populate the array with nothing
+    targettingMap[i] = new Array(numberOfColumns).fill(' '); // populate the array with nothing
 }
 
 // define the the targetting array labels
@@ -257,4 +257,4 @@ while (missileCount > 0 && numberOfShips > 0) {
 displayTargetBoard(columnLabels, targettingMap);
 
 //check if player win or lose
-checkIfWon(hitCount, numberOfShips, missileCount);
+checkIfWon(numberOfShips, missileCount);

@@ -173,8 +173,8 @@ while (specialShips.length < 3 && shipPositions.length > 0) {
 
 
 //create an empty 2D targetting array with same size as mapGrid
-let numberOfRows = mapGrid.length;
-let numberOfColumns = row.length;
+const numberOfRows = mapGrid.length;
+const numberOfColumns = row.length;
 let targettingMap = new Array(numberOfRows);
 
 //create a 2D array by creating an array out of each row

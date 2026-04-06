@@ -3,9 +3,9 @@
     "chalk": "^5.6.2",
     "readline-sync": "^1.4.10"
   },
-  "name": "assignment3-startercode",
+  "name": "battleship-cli",
   "version": "1.0.0",
-  "description": "<img width=\"150px\" src=\"https://w0244079.github.io/nscc/nscc-jpeg.jpg\" >",
+  "description": "Command-line Battleship game built with Node.js.",
   "main": "index.js",
   "type": "module",
   "scripts": {

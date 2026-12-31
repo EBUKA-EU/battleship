@@ -38,8 +38,8 @@
 *.gz binary
 *.7z binary
 
-# Ensure that any other file types are handled as binary
-* binary
+# Leave line endings of other files alone, but still show their changes
+* -text
 
 # Mark files as text if they contain recognizable content types
 *.csv text

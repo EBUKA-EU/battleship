@@ -10,12 +10,13 @@ This project is a command-line implementation of the classic Battleship game bui
 - Displays a labeled targeting board with rows and columns.
 - Accepts coordinate-based player input (for example: A2, C4).
 - Validates input and prevents duplicate targeting of the same position.
+- Hides three random special ship cells that count as 2 hits each.
 - Tracks hits, misses, missiles remaining, and win/loss game state.
 - Includes visual terminal feedback using colored output.
 
 ## How to Run
 
-1. Ensure Node.js is installed.
+1. Install Node.js 22 or newer.
 2. Install dependencies:
 
 ```bash
@@ -25,13 +26,17 @@ npm install
 3. Run the main game script:
 
 ```bash
-node function_battleship.mjs
+npm start
 ```
 
-Optional: an alternate script version is also included:
+Enter a column letter and row number, such as `A2`, to fire. You have 30 missiles, and you win by hitting every ship cell. Enter `Q` to quit.
+
+## Tests
+
+The game rules in `game.mjs` have automated tests, using Node's built-in test runner:
 
 ```bash
-node battleship.mjs
+npm test
 ```
 
 ## Tech Stack
@@ -44,11 +49,10 @@ node battleship.mjs
 
 ## Project Purpose
 
-The purpose of this project to demonstrate understanding of core fundamental JavaScript concepts in a practical game scenario, including loops, conditionals, array handling, user input processing, and file reading. It also highlights structured problem-solving and planning through the included draw.io design artifact.
+The purpose of this project is to demonstrate understanding of core fundamental JavaScript concepts in a practical game scenario, including loops, conditionals, array handling, user input processing, and file reading. It also highlights structured problem-solving and planning through the included draw.io design artifact.
 
 ## Future Improvements
 
 - Add selectable difficulty levels with different map sizes and missile counts.
-- Add automated tests for coordinate validation and board update logic.
 - Add optional replay support without restarting the process.
 - Improve map configuration with multiple predefined layouts.
